@@ -2782,3 +2782,25 @@ target_include_directories(rq_kv_cache_demo PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/
 if(NOT MSVC)
   target_link_libraries(rq_kv_cache_demo PRIVATE m)
 endif()
+
+# ==================================================================
+#  E22 / ADR-0025: coarse-to-fine (NCM-style) generator, opt-in module.
+#  microgpt_ncm.{h,c} owns its own transformer; the core engine is not
+#  modified. The test builds in double (NCM_FORCE_DOUBLE) and checks every
+#  hand-written backward against central finite differences.
+# ==================================================================
+add_executable(test_microgpt_ncm tests/test_microgpt_ncm.c src/microgpt_ncm.c)
+target_include_directories(test_microgpt_ncm PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
+target_compile_definitions(test_microgpt_ncm PRIVATE NCM_FORCE_DOUBLE=1)
+if(NOT MSVC)
+  target_link_libraries(test_microgpt_ncm PRIVATE m)
+endif()
+add_test(NAME microgpt_ncm_tests COMMAND test_microgpt_ncm
+         WORKING_DIRECTORY ${CMAKE_BINARY_DIR})
+
+add_demo(
+  NAME    ncm_sudoku
+  SOURCE  demos/ncm/sudoku/main.c
+  THREADS
+)
+target_sources(ncm_sudoku PRIVATE src/microgpt_ncm.c)
