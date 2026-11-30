@@ -1,8 +1,8 @@
 # ADR-0026: At about 0.8M parameters, coarse-to-fine (NCM) loses to plain mask-predict on Sudoku; E22 stops under its pre-registered rule
 
-- **Status:** Proposed
+- **Status:** Accepted (2026-11-30, project owner: "approve ADR-0026 and push the branch")
 - **Date:** 2026-11-30
-- **Deciders:** project owner (pending)
+- **Deciders:** project owner
 - **Relates to:** ADR-0025 (the decision to build and evaluate this), E22, freeze commit `f22e81b`. It supersedes nothing.
 
 ## Context
@@ -58,7 +58,7 @@ The table shows exact full-board solves from the raw greedy decode.
 - **The tokeniser reconstructs 893/900 (99.22%) of the sealed solutions exactly.** That is below the 99.5% G0 threshold measured on development grids. It caps NCM at 99.2%, far above anything NCM reached, so it doesn't affect any comparison above.
 - **Development predicted the sealed result well.** Every sealed solve rate is within 6 points of its development counterpart, and the orderings are identical. That includes the expectation written into the freeze record: H1 and H2 limited by the floor, and H3 reversed.
 
-## Decision (proposed)
+## Decision
 
 1. **Apply the pre-registered rule for "H1 fails"** (E22 §4.5): *the paper's ordering doesn't reproduce at about 1M parameters.* Record the negative, keep `microgpt_ncm` as an instrument only, and stop E22. No 6×6 rerun (dropped by amendment, E22 §4.6).
 2. **State the finding as the data supports it.** At 0.8M parameters and 1.92M examples, iterative unmasking in digit space (MP) beats coarse-to-fine generation in residual-VQ code space (NCM) at equal NFE, in every difficulty bin, by 28–50 points. The hierarchy beats one-shot prediction, but it is the weaker way to spend 12 passes. This is a bounded negative on the paper's Sudoku claim at roughly 1/30 of its parameters and 1/27 of its examples. It doesn't test the paper's scale.
