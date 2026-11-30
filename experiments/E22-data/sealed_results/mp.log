@@ -1,0 +1,7 @@
+variant mp on /Users/user/dev/projects.github/microgpt-c-ncm-sealed/sealed_s1.tsv (900 boards, best-of 16), 119.4s wall
+  bin 40: n=300 solved 232 (77.3%)  cells 80.52/81  best-of-16 valid 288 (96.0%)  NFE 12  187.1 ms/board
+    clamped solved 232 (77.3%)
+  bin 35: n=300 solved 186 (62.0%)  cells 78.91/81  best-of-16 valid 254 (84.7%)  NFE 12  187.2 ms/board
+    clamped solved 186 (62.0%)
+  bin 30: n=300 solved 99 (33.0%)  cells 72.67/81  best-of-16 valid 187 (62.3%)  NFE 12  187.4 ms/board
+    clamped solved 99 (33.0%)

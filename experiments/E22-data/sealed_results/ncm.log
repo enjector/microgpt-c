@@ -1,0 +1,10 @@
+variant ncm on /Users/user/dev/projects.github/microgpt-c-ncm-sealed/sealed_s1.tsv (900 boards, best-of 16), 154.6s wall
+  bin 40: n=300 solved 149 (49.7%)  cells 78.54/81  best-of-16 valid 237 (79.0%)  NFE 12  125.4 ms/board
+    clamped solved 150 (50.0%)
+    trajectory (mean cells correct after level k): 8.8 10.1 11.9 12.0 11.7 16.0 19.3 26.4 41.6 60.4 69.9 78.5
+  bin 35: n=300 solved 35 (11.7%)  cells 73.60/81  best-of-16 valid 110 (36.7%)  NFE 12  125.7 ms/board
+    clamped solved 36 (12.0%)
+    trajectory (mean cells correct after level k): 9.0 9.9 11.8 12.0 11.7 15.7 18.4 25.6 39.9 57.0 65.7 73.6
+  bin 30: n=300 solved 0 (0.0%)  cells 66.18/81  best-of-16 valid 17 (5.7%)  NFE 12  125.4 ms/board
+    clamped solved 0 (0.0%)
+    trajectory (mean cells correct after level k): 9.0 9.9 11.4 11.8 11.5 15.0 17.7 24.2 36.0 51.1 58.7 66.2

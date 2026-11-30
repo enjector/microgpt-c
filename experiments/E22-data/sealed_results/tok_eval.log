@@ -1,0 +1,14 @@
+tokeniser exact full-depth reconstruction: 893/900 (99.22%)
+level  ell  mean cells correct after decoding levels 1..k   codes used (of 16)
+    1    1    8.92    1
+    2    2   10.03   16
+    3    4   12.08   16
+    4    6   12.11   16
+    5    9   12.10   16
+    6   13   16.55   16
+    7   18   19.81   16
+    8   26   27.49   16
+    9   37   43.20   16
+   10   50   64.58   16
+   11   67   74.22   16
+   12   81   80.99   16

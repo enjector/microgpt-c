@@ -1,6 +1,6 @@
 # E22 — Is a small coarse-to-fine generator (residual VQ codes + level-parallel transformer) feasible in MicroGPT-C? Sudoku first
 
-**Status:** 📋 **Feasibility assessed; pre-registration drafted; NOT built, NOT run.** Gated on [ADR-0025](../docs/adrs/0025-ncm-coarse-to-fine-feasibility.md) (Proposed). No sealed set has been written yet.
+**Status:** 🔴 **Closed: bounded negative (sealed, 2026-11-30).** H1, H2 and H3 are all not supported. At about 0.8M parameters and 1.92M examples, mask-predict beats NCM at equal NFE in every bin. NCM beats one-shot K1 on the easier bins and ties AR. Results: [ADR-0026](../docs/adrs/0026-ncm-sudoku-sealed-results.md), §7. Built under [ADR-0025](../docs/adrs/0025-ncm-coarse-to-fine-feasibility.md) (Accepted).
 
 **Origin:** *Next-Concept Modeling: Fast, Parallel Coarse-to-Fine Text Generation* (Kumbong, Khare et al., Stanford / Together AI), LaTeX source at `docs/research/papers/NextConceptModeling/` — present in the primary checkout but **untracked**, not on `main` and not in this worktree.
 
@@ -424,6 +424,26 @@ Steps 1–4 close both. Clue count is a weak proxy for difficulty, so Subagent B
 
 ## 6. What this document does *not* establish
 
-- **No sealed result exists yet.** The code exists, and the development measurements are in §3.1. They are development-only and not results.
+- **Nothing about the paper's scale.** The sealed result (§7) is at about 1/30 of its parameters and 1/27 of its examples.
 - **S-FLM and FMLM+ (the source of the paper's Sudoku setup and baselines) were not read**, so there is no claim here about their training-set sizes or test sets.
 - **A home for the module is open.** It might belong in `organelles-c`, the gated rebuild with a correct backward, rather than here. See the alternatives in ADR-0025.
+
+---
+
+## 7. Sealed result (2026-11-30, single run of S1 from freeze `f22e81b`)
+
+Full table, tests and secondary results: [ADR-0026](../docs/adrs/0026-ncm-sudoku-sealed-results.md). Raw outputs: `E22-data/sealed_results/`. The spent set: `E22-data/sealed_s1.tsv`.
+
+| Exact solve, raw greedy | NFE | 40 clues | 35 clues | 30 clues |
+|---|---|---|---|---|
+| NCM | 12 | 49.7% | 11.7% | 0.0% |
+| K1 | 1 | 0.7% | 0.0% | 0.0% |
+| MP | 12 | 77.3% | 62.0% | 33.0% |
+| AR | 81 | 43.7% | 12.7% | 2.0% |
+| PROP / SOLVER | — | 100% / 100% | 98.0% / 100% | 81.0% / 100% |
+
+- **H1, NCM > AR on 30 clues: not supported.** AR is better, 6–0 discordant boards, p = 0.031.
+- **H2, NCM > K1 by ≥ 5 points: not supported.** Both solve 0%.
+- **H3, NCM > MP: not supported.** MP is better, 99–0 discordant boards, p = 3e-30.
+- **Decision (§4.5, "H1 fails"):** the paper's ordering doesn't reproduce at about 1M parameters. The module is kept as an instrument only, and E22 stops.
+

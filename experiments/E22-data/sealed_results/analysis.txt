@@ -1,0 +1,37 @@
+Primary metric: exact solve, raw greedy decode (percent)
+  bin 40 (n=300): NCM 49.7  K1 0.7  MP 77.3  AR 43.7
+  bin 35 (n=300): NCM 11.7  K1 0.0  MP 62.0  AR 12.7
+  bin 30 (n=300): NCM 0.0  K1 0.0  MP 33.0  AR 2.0
+
+Pre-registered hypotheses (hard bin = 30 clues; McNemar exact, two-sided, alpha 0.05)
+  H1 NCM > AR: diff -2.0 pts, discordant NCM-only 0 / AR-only 6, p=0.0312 -> NOT SUPPORTED
+  H2 NCM > K1 by >= 5 points: diff +0.0 pts, discordant NCM-only 0 / K1-only 0, p=1 -> NOT SUPPORTED
+  H3 NCM > MP: diff -33.0 pts, discordant NCM-only 0 / MP-only 99, p=3.16e-30 -> NOT SUPPORTED
+
+Secondary (descriptive): per-bin paired comparisons vs NCM
+  bin 40 NCM vs AR: diff +6.0, discordant 59/41, p=0.0886
+  bin 40 NCM vs K1: diff +49.0, discordant 147/0, p=1.12e-44
+  bin 40 NCM vs MP: diff -27.7, discordant 22/105, p=3.66e-14
+  bin 35 NCM vs AR: diff -1.0, discordant 29/32, p=0.798
+  bin 35 NCM vs K1: diff +11.7, discordant 35/0, p=5.82e-11
+  bin 35 NCM vs MP: diff -50.3, discordant 7/158, p=2.6e-38
+
+Secondary: clamped decode, best-of-16 validity (Oracle@16), cell accuracy
+  bin 40 NCM: clamped 50.0  cells 78.54  oracle@16 79.0
+  bin 40 K1 : clamped 0.7  cells 74.44  oracle@16 2.7
+  bin 40 MP : clamped 77.3  cells 80.52  oracle@16 96.0
+  bin 40 AR : clamped 43.7  cells 75.71
+  bin 35 NCM: clamped 12.0  cells 73.60  oracle@16 36.7
+  bin 35 K1 : clamped 0.0  cells 69.32  oracle@16 0.0
+  bin 35 MP : clamped 62.0  cells 78.91  oracle@16 84.7
+  bin 35 AR : clamped 12.7  cells 68.56
+  bin 30 NCM: clamped 0.0  cells 66.18  oracle@16 5.7
+  bin 30 K1 : clamped 0.0  cells 62.81  oracle@16 0.0
+  bin 30 MP : clamped 33.0  cells 72.67  oracle@16 62.3
+  bin 30 AR : clamped 2.0  cells 59.75
+
+Secondary: NCM per-level trajectory and late-dominance
+  late-dominance (operationalised at the freeze): net cells gained at the last level / cells correct at the end
+  bin 40: 8.8 10.1 11.9 12.0 11.7 16.0 19.3 26.4 41.6 60.4 69.9 78.5   late-dominance 0.110
+  bin 35: 9.0 9.9 11.8 12.0 11.7 15.7 18.4 25.6 39.9 57.0 65.7 73.6   late-dominance 0.108
+  bin 30: 8.9 9.9 11.4 11.8 11.5 15.0 17.7 24.2 36.0 51.1 58.7 66.2   late-dominance 0.113

@@ -1,0 +1,7 @@
+variant k1 on /Users/user/dev/projects.github/microgpt-c-ncm-sealed/sealed_s1.tsv (900 boards, best-of 16), 28.5s wall
+  bin 40: n=300 solved 2 (0.7%)  cells 74.44/81  best-of-16 valid 8 (2.7%)  NFE 1  15.8 ms/board
+    clamped solved 2 (0.7%)
+  bin 35: n=300 solved 0 (0.0%)  cells 69.32/81  best-of-16 valid 0 (0.0%)  NFE 1  15.8 ms/board
+    clamped solved 0 (0.0%)
+  bin 30: n=300 solved 0 (0.0%)  cells 62.81/81  best-of-16 valid 0 (0.0%)  NFE 1  15.8 ms/board
+    clamped solved 0 (0.0%)
