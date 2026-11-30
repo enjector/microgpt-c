@@ -276,7 +276,25 @@ Each of these was made without touching the sealed set. Each applies to all four
    - **K1 at the same 96k examples:** 70.7, 65.3 and 58.6 cells. So at equal examples NCM is well behind the one-shot baseline.
 7. **G1 budget.** 30,000 steps × batch 64 = **1.92M examples per variant**, with the same seed (42) and data order. That is NCM's measured 8-thread throughput × 7.8 h.
    - The variants run concurrently on 4 threads each (NCM alongside K1, then MP, then AR), so wall time is longer than 8 h. The budget that counts is the example count, which is identical for every variant.
-8. **Sealed set S1.**
+8. **G1 result: PASSED** (2026-11-30, development boards only; these are not sealed results). Each variant trained on 1.92M examples, seed 42, corruption 0.5 for NCM. Decoding is greedy, from the raw output with no clue clamping, on the 900 development boards (300 per bin).
+
+   | Variant | NFE | 40 clues solved (cells) | 35 clues | 30 clues |
+   |---|---|---|---|---|
+   | NCM | 12 | 49.7% (78.6) | 15.0% (74.6) | 1.0% (66.0) |
+   | K1 | 1 | 0.0% (74.4) | 0.0% (70.0) | 0.0% (63.3) |
+   | MP | 12 | **74.0%** (80.4) | **66.7%** (79.5) | **31.7%** (73.0) |
+   | AR | 81 | 47.7% (76.5) | 18.7% (70.4) | 2.7% (60.8) |
+   | *PROP* (model-free) | — | 100% | 98.3% | 83.7% |
+   | *SOLVER* (model-free) | — | 100% | 100% | 100% |
+
+   MP clears the 20% threshold on 40 clues, so G1 passes.
+   - **NCM's per-level trajectory, 40 clues:** 8.9, 10.1, 11.8, 12.3, 11.8, 16.2, 19.3, 26.3, 41.9, 60.6, 69.9, 78.6 cells. The gains come from levels 8–12, and the last level adds 8.7 cells.
+   - **Paired development comparisons** (McNemar's exact test, informational only, not the pre-registered test):
+     - **NCM vs K1:** NCM wins on 40 and 35 clues (149–0 and 45–0 discordant boards) and is a tie on 30 (3–0, p = 0.25).
+     - **NCM vs AR:** no difference in any bin (p ≥ 0.23).
+     - **NCM vs MP:** MP wins in every bin (p < 1e-9).
+   - **Floor effect on the pre-registered primary bin.** H1–H3 are stated on the 30-clue bin, where NCM, K1 and AR all solve 0–3% of development boards. On the sealed set, H1 and H2 will therefore probably have too few discordant pairs to reach significance. **The hypotheses are left unchanged.** Moving the primary bin after seeing these numbers would be choosing the test by its outcome. The 40- and 35-clue bins are already reported per bin (§4.1, §4.4).
+9. **Sealed set S1.**
    - **Location:** `~/dev/projects.github/microgpt-c-ncm-sealed/sealed_s1.tsv`. It is unread by the experimenter.
    - **SHA-256:** `20bb08d3033d2b473dd5c67adee2318f0626d14ae80d76da5a23ea89e338a5a2`.
    - **Verification:** Subagent B passed every check.
@@ -366,6 +384,41 @@ This follows ADR-0012 and ADR-0022 on `feat/oql-tier1`.
 - overlap between test boards and training boards.
 
 Steps 1–4 close both. Clue count is a weak proxy for difficulty, so Subagent B also records PROP solvability per board. That allows a post-hoc split, labelled as post hoc.
+
+### 5.1 Freeze record (2026-11-30)
+
+**Approved** by the project owner on 2026-11-30: "yes, freeze with hashes only and run sealed". The checkpoints aren't committed; their SHA-256 hashes are. The files are kept outside the repo in `~/dev/projects.github/microgpt-c-ncm-artifacts/`, next to the sealed directory. That directory holds the checkpoints, the G1 logs, `SHA256SUMS`, the development sets and the scripts.
+
+**Frozen inputs (SHA-256):**
+
+| File | SHA-256 |
+|---|---|
+| `sealed_s1.tsv` (unread) | `20bb08d3033d2b473dd5c67adee2318f0626d14ae80d76da5a23ea89e338a5a2` |
+| `g1_ncm.bin` | `55d3ce80bd175c21a324663726c9a653b85af080cbc3540608f728051fc67f84` |
+| `g1_k1.bin` | `abd0f40c067c24f19c74fc10948ab408a8fba300884ecd41c82a918f07d36a66` |
+| `g1_mp.bin` | `2c6866594f1fdaf5bdc6782acbc0be6f20421c965d28320201e8f32f60d51824` |
+| `g1_ar.bin` | `e02399e807a206de85f074ee1fceebccf1bfdaa7c4046bbb7af6408633436177` |
+| `tok_d.bin` (tokeniser) | `10fed0ef79d89199dca11bed8b065343ad85b61241b0ae0034bb9427d56fb9e2` |
+| `train.tsv` (2,000,000 boards, clues 30–40) | `20dfaa6a1126c58c243d076808bf0abe81222cc0572310a0090a75b2fdf6c034` |
+| `dev.tsv` (900 development boards) | `1149df488a7cbea65839864e81df51895cf99e67c1d9daa4c8df81a16c7948fe` |
+
+**Training:** `g1_run.sh 0.5` (copy in the artifacts directory). For each variant, `ncm_sudoku train --variant V --data train.tsv --steps 30000 --batch 64 --threads 4 --warmup 300 --clue-in 1 --seed 42`, plus `--tok tok_d.bin --corrupt 0.5` for NCM. Adam: lr 1e-3, warmup then cosine to 10%, weight decay 0.01, clip 1.0. Network: d 128, 4 layers, 4 heads, MLP 512.
+
+**Binary:** `ncm_sudoku`, built from this commit with the CMake Release configuration (`-O3 -ffast-math -funroll-loops`, float). Before the freeze it reproduced every G1 development number exactly from the stored checkpoints (per-bin solved counts and cell means identical for all four variants).
+
+**Sealed run:** `demos/ncm/sudoku/e22_sealed_run.sh <binary> <artifacts> <sealed dir>`. It checks every hash above, refuses to run twice, and writes `sealed_results/`. Its contents are:
+- the SOLVER and PROP baselines;
+- the tokeniser's exact-reconstruction count;
+- greedy decoding for all four variants, with best-of-16 at temperature 1.0 for NCM, K1 and MP;
+- per-board TSVs.
+
+**Analysis:** `demos/ncm/sudoku/e22_analyse.py`, frozen here and dry-run on development data before the sealed run. Operational definitions, fixed now:
+- **H1:** the NCM − AR difference on the 30-clue bin is > 0 and exact two-sided McNemar p < 0.05.
+- **H2:** the NCM − K1 difference on the 30-clue bin is ≥ 5 points and p < 0.05.
+- **H3:** the NCM − MP difference on the 30-clue bin is > 0 and p < 0.05.
+- **Late-dominance ratio** = (cells correct after level 12 − after level 11) / cells correct after level 12, averaged per bin. That is the net share added by the last level. Per-cell first-gain tracking wasn't recorded, so this net form replaces the §4.4 wording.
+- **Decision rules:** §4.5, unchanged.
+- **Expectation, written down before the run:** the development results (§3.1 item 8) suggest H1 and H2 won't be supported, because the hard bin is at the floor, and H3 will fail in the opposite direction (MP > NCM). This is recorded so that the sealed result can't be presented afterwards as a surprise.
 
 ---
 

@@ -448,6 +448,7 @@ static int cmd_train(void) {
 typedef struct {
   int v; NcmNet *net; NcmTok *tok; Data *D; int best_of; double temp;
   NcmWork **w, **wd; int *solved, *cells, *any_valid; int (*traj)[12]; long *nfe; double *secs;
+  int *clamped; /* E22 §4.4 secondary: greedy decode with given clues overwritten */
 } EvalCtx;
 
 static int sample_row(const ncm_real *lg, int V, double temp, NcmRng *r, double *pmax) {
@@ -554,6 +555,7 @@ static void eval_job(void *c_, int lo, int hi, int tid) {
     c->secs[i] = now_s() - t0;
     int ok = 0; for (int k = 0; k < 81; k++) ok += out[k] == bd->s[k];
     c->cells[i] = ok; c->solved[i] = ok == 81;
+    { int cl = 1; for (int k = 0; k < 81; k++) cl &= (bd->p[k] ? bd->p[k] : out[k]) == bd->s[k]; c->clamped[i] = cl; }
     int any = consistent_valid(bd, out);
     for (int q = 1; q < c->best_of && !any; q++) {
       decode_one(c, tid, bd, c->temp, &r, out, NULL);
@@ -576,23 +578,25 @@ static int cmd_eval(void) {
   long lim = arg_l("--limit", D.n); if (lim < D.n) D.n = (int)lim;
   EvalCtx c = {v, &net, v == V_NCM ? &tok : NULL, &D, (int)arg_l("--best-of", 1), arg_d("--temp", 1.0),
                calloc(nth, sizeof(void *)), calloc(nth, sizeof(void *)), calloc(D.n, sizeof(int)), calloc(D.n, sizeof(int)),
-               calloc(D.n, sizeof(int)), calloc(D.n, sizeof(int[12])), calloc(D.n, sizeof(long)), calloc(D.n, sizeof(double))};
+               calloc(D.n, sizeof(int)), calloc(D.n, sizeof(int[12])), calloc(D.n, sizeof(long)), calloc(D.n, sizeof(double)),
+               calloc(D.n, sizeof(int))};
   for (int i = 0; i < nth; i++) { c.w[i] = ncm_work_new(&net.c); if (v == V_NCM) c.wd[i] = ncm_work_new(&tok.dec.c); }
   double t0 = now_s();
   parallel_for(D.n, nth, eval_job, &c);
   int bins[3] = {40, 35, 30};
   printf("variant %s on %s (%d boards, best-of %d), %.1fs wall\n", arg_s("--variant", "ncm"), arg_s("--data", "dev.tsv"), D.n, c.best_of, now_s() - t0);
   for (int bi = 0; bi < 3; bi++) {
-    int n = 0, sv = 0, av = 0; double cells = 0, secs = 0, tr[12] = {0}; long nfe = 0;
+    int n = 0, sv = 0, av = 0, cv = 0; double cells = 0, secs = 0, tr[12] = {0}; long nfe = 0;
     for (int i = 0; i < D.n; i++) {
       int b = D.b[i].clues >= 40 ? 0 : D.b[i].clues >= 35 ? 1 : 2;
       if (b != bi) continue;
-      n++; sv += c.solved[i]; av += c.any_valid[i]; cells += c.cells[i]; secs += c.secs[i]; nfe += c.nfe[i];
+      n++; sv += c.solved[i]; cv += c.clamped[i]; av += c.any_valid[i]; cells += c.cells[i]; secs += c.secs[i]; nfe += c.nfe[i];
       for (int k = 0; k < 12; k++) tr[k] += c.traj[i][k];
     }
     if (!n) continue;
     printf("  bin %d: n=%d solved %d (%.1f%%)  cells %.2f/81  best-of-%d valid %d (%.1f%%)  NFE %.0f  %.1f ms/board\n",
            bins[bi], n, sv, 100.0 * sv / n, cells / n, c.best_of, av, 100.0 * av / n, (double)nfe / n, 1000 * secs / n);
+    printf("    clamped solved %d (%.1f%%)\n", cv, 100.0 * cv / n);
     if (v == V_NCM) {
       printf("    trajectory (mean cells correct after level k):");
       for (int k = 0; k < 12; k++) printf(" %.1f", tr[k] / n);
@@ -603,7 +607,7 @@ static int cmd_eval(void) {
   if (pb) {
     FILE *o = fopen(pb, "w");
     for (int i = 0; i < D.n; i++) {
-      fprintf(o, "%d\t%d\t%d\t%d\t%d", i, D.b[i].clues, c.solved[i], c.cells[i], c.any_valid[i]);
+      fprintf(o, "%d\t%d\t%d\t%d\t%d\t%d", i, D.b[i].clues, c.solved[i], c.cells[i], c.any_valid[i], c.clamped[i]);
       if (v == V_NCM) for (int k = 0; k < 12; k++) fprintf(o, "\t%d", c.traj[i][k]);
       fprintf(o, "\n");
     }
